@@ -1,0 +1,29 @@
+[project]
+name = "splice-cohort-quant"
+version = "0.1.0"
+description = "Snakemake pipeline: STAR two-pass and rMATS-turbo splicing quantification for RNA-seq cohorts, paired or not"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "multiqc==1.35",
+    "numpy>=2.0.2",
+    "openpyxl>=3.1,<4",
+    "pandas>=2.3.3",
+    "pyyaml>=6",
+    "rseqc>=5,<6",
+    "snakemake>=8,<10",
+    "snakemake-executor-plugin-slurm>=1,<2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<9",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.0,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

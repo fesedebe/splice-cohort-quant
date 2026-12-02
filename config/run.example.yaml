@@ -1,0 +1,12 @@
+# Copy to config/runs/<RUN>.yaml and edit. One dataset: its paths, its design,
+# and its measured properties. strandedness and rmats_read_length have no default.
+#   RUN=<name> REF=<reference> tools/submit.sh
+fastq_dir: /path/to/fastq
+samplesheet: /path/to/samples.tsv
+design: paired                  # paired | unpaired | single
+strandedness: unstranded        # unstranded | fr-firststrand | fr-secondstrand; the gate checks it
+rmats_read_length: 100          # modal read length from tools/run_preflight.py
+# keep_bams: false              # delete BAMs after QC and prep (disk-bound cohorts)
+# rmats_timepoints: all         # single only
+# bam_dir: results/<other>/align
+# rmats_fixed_event_set: results/<other>/call/event_set

@@ -1,0 +1,45 @@
+# Defaults for any dataset. Run identity lives in config/refs/<REF>.yaml and
+# config/runs/<RUN>.yaml; keys are documented in workflow/schemas/config.schema.yaml.
+
+# --- alignment -------------------------------------------------------------------------
+star_two_pass: "cohort"        # cohort | none
+keep_bams: true                # false: each sorted BAM is deleted once QC and rMATS prep have read it
+star_extra: "--alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --outFilterMismatchNmax 999 --outFilterMismatchNoverReadLmax 0.04 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000"
+star_pass2_extra: ""           # appended for pass 2 only, e.g. --limitSjdbInsertNsj 2000000
+
+# --- sequencing (per dataset, no default) ----------------------------------------------
+strandedness: null             # unstranded | fr-firststrand | fr-secondstrand; the QC gate asserts it
+paired_end: true
+
+# --- design ----------------------------------------------------------------------------
+design: "paired"               # paired | unpaired | single
+rmats_timepoints: null         # single only: null = Dx/Rel, all = every row, or a list e.g. [NBM]
+bam_dir: null                  # read BAMs from another run's align/ (read-only; align rules not loaded)
+
+# --- rMATS-turbo -----------------------------------------------------------------------
+rmats_event_types: ["SE", "A5SS", "A3SS", "MXE", "RI"]
+rmats_counting: "JC"           # JC | JCEC: which post table the AS table reads
+rmats_read_length: null        # --readLength, per dataset, no default (measured)
+rmats_variable_read_length: true
+rmats_anchor_length: 1
+rmats_allow_clipping: true
+rmats_novel_ss: true
+rmats_mil: 50
+rmats_mel: 500
+rmats_extra: ""
+rmats_statoff: true            # post counts only; statistics are downstream work
+rmats_fixed_event_set: null    # null = discovery; a path to another run's call/event_set quantifies exactly those events
+rmats_module: "rmats-turbo/4.3.0"
+rmats_exe: "python /rmats/rmats.py"
+
+# --- alternatively spliced (sample-level, any design) -----------------------------------
+min_junction_reads: 10         # a sample is quantifiable for an event at IJC + SJC >= this
+as_min_sample_frac: 0.5        # quantifiable in at least this fraction of the grouped samples
+as_min_psi: 0.05               # mean PSI over the quantifiable samples within [min, max]
+as_max_psi: 0.95
+as_group_by: null              # a samplesheet column, e.g. tissue: adds per-group columns
+
+# --- QC gates ---------------------------------------------------------------------------
+expect_polyA: true
+qc_max_intronic_frac: 0.45     # intron / (intron + exon) tags; total-RNA libraries sit around 0.4+
+qc_strict: true                # false downgrades both gates to a logged FAIL

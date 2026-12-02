@@ -1,0 +1,9 @@
+# Copy to config/refs/<REF>.yaml and point it at the files tools/fetch_reference.sh wrote.
+# FASTA, GTF and BED12 come from one release; the STAR index is built by the workflow.
+ref_fetch_cmd: "bash tools/fetch_reference.sh"
+genome_fasta: data/ref/GRCh38.primary_assembly.genome.fa
+gtf: data/ref/gencode.v49.annotation.gtf
+annotation_bed12: data/ref/gencode.v49.annotation.bed12
+star_index: data/ref/star_index_gencode49
+star_sjdb_overhang: 99          # longest read length - 1; much longer reads need a new reference layer
+mito_contig: chrM               # MT for Ensembl

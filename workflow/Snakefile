@@ -1,0 +1,81 @@
+# splice-cohort-quant: QC -> STAR two-pass -> rMATS-turbo prep/post -> per-sample AS table.
+#
+#   snakemake -s workflow/Snakefile --configfile config/config.yaml config/refs/<REF>.yaml config/runs/<RUN>.yaml
+
+import os
+
+from splice_cohort_quant.samplesheet import DESIGNS
+
+configfile: "config/config.yaml"
+
+
+_REQUIRED = {
+    "fastq_dir": "config/runs/<RUN>.yaml",
+    "samplesheet": "config/runs/<RUN>.yaml",
+    "strandedness": "config/runs/<RUN>.yaml  (measured: the QC gate asserts it)",
+    "rmats_read_length": "config/runs/<RUN>.yaml  (measured: tools/run_preflight.py)",
+    "genome_fasta": "config/refs/<REF>.yaml",
+    "gtf": "config/refs/<REF>.yaml",
+    "annotation_bed12": "config/refs/<REF>.yaml",
+    "star_index": "config/refs/<REF>.yaml",
+    "star_sjdb_overhang": "config/refs/<REF>.yaml  (max read length - 1 the index was built for)",
+}
+_missing = {k: v for k, v in _REQUIRED.items() if not config.get(k)}
+if _missing:
+    raise WorkflowError(
+        "config is incomplete:\n"
+        + "\n".join(f"    {k:<20} supplied by {v}" for k, v in sorted(_missing.items()))
+        + "\n  Stack the layers:  --configfile config/config.yaml"
+        " config/refs/<REF>.yaml config/runs/<RUN>.yaml"
+    )
+
+_absent = [config[k] for k in ("genome_fasta", "gtf", "annotation_bed12")
+           if not os.path.exists(config[k])]
+if _absent:
+    raise WorkflowError(
+        "reference files are missing:\n"
+        + "\n".join(f"    {p}" for p in _absent)
+        + f"\n  Fetch them:  {config.get('ref_fetch_cmd', 'bash tools/fetch_reference.sh')}"
+    )
+
+DESIGN = config.get("design")
+if DESIGN not in DESIGNS:
+    raise WorkflowError(
+        f"design must be one of {', '.join(DESIGNS)}, got {DESIGN!r} --- set it in "
+        "config/runs/<RUN>.yaml"
+    )
+
+RESULTS = config.get("results_dir", "results")
+LOGS = f"{RESULTS}/logs"
+
+# bam_dir: another run's BAMs, read-only. The align rules are not loaded, so nothing can
+# realign them or rebuild the shared STAR index.
+BAM_DIR = config.get("bam_dir")
+ALIGN_DIR = BAM_DIR or f"{RESULTS}/align"
+TIMEPOINTS_CALLED = config.get("rmats_timepoints")
+KEEP_BAMS = config.get("keep_bams", True)
+
+
+include: "rules/qc.smk"
+if not BAM_DIR:
+    include: "rules/align.smk"
+include: "rules/call.smk"
+include: "rules/as_events.smk"
+
+
+# QC, alignment and rMATS post.
+rule call:
+    input:
+        f"{RESULTS}/qc/multiqc_report.html",
+        f"{RESULTS}/qc/read_distribution.tsv",
+        f"{RESULTS}/qc/strandedness.tsv",
+        *([] if BAM_DIR or not KEEP_BAMS else expand(f"{RESULTS}/align/{{run}}.bam.bai", run=RUNS)),
+        *([] if BAM_DIR else expand(f"{RESULTS}/align/{{run}}.ReadsPerGene.out.tab", run=RUNS)),
+        f"{RESULTS}/call/event_set",
+
+
+rule all:
+    default_target: True
+    input:
+        rules.call.input,
+        f"{RESULTS}/as/summary.tsv",

@@ -1,0 +1,6 @@
+sample_id	patient	timepoint	tissue	srr_run
+P1_Dx	P1	Dx	BM	toy001
+P1_Rel	P1	Rel	BM	toy002
+P2_Dx	P2	Dx	PB	toy003
+P2_Rel	P2	Rel	BM	toy004
+N1	N1	Normal	BM	toy005

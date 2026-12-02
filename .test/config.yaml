@@ -1,0 +1,14 @@
+# Toy dataset for dry runs and CI. Placeholder reference and FASTQ files; nothing is executed.
+#   snakemake -n -s workflow/Snakefile --configfile config/config.yaml .test/config.yaml
+fastq_dir: .test/inputs/fastq
+samplesheet: .test/samples.tsv
+design: paired
+strandedness: unstranded
+rmats_read_length: 100
+genome_fasta: .test/inputs/ref/genome.fa
+gtf: .test/inputs/ref/annotation.gtf
+annotation_bed12: .test/inputs/ref/annotation.bed12
+star_index: .test/inputs/ref/star_index
+star_sjdb_overhang: 99
+mito_contig: chrM
+results_dir: .test/results

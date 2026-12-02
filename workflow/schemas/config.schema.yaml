@@ -1,0 +1,90 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+description: splice-cohort-quant configuration, merged from config/config.yaml, config/refs/<REF>.yaml and config/runs/<RUN>.yaml
+type: object
+properties:
+  # dataset layer (config/runs/<RUN>.yaml)
+  fastq_dir:
+    type: string
+    description: Directory of <srr_run>_1.fastq.gz / _2.fastq.gz, one pair per samplesheet row.
+  samplesheet:
+    type: string
+    description: Per-sample TSV; required columns sample_id, patient, timepoint, tissue, srr_run.
+  design:
+    type: string
+    enum: [paired, unpaired, single]
+    default: paired
+    description: paired = one Dx and one Rel per patient, grouped positionally; unpaired = all Dx vs all Rel; single = one group, no --b2.
+  rmats_timepoints:
+    type: ["array", "string", "null"]
+    default: null
+    description: "single only: null = Dx/Rel, \"all\" = every row, or a list of timepoints to call."
+  bam_dir:
+    type: ["string", "null"]
+    default: null
+    description: Another run's align/ to read BAMs from, read-only. The align rules are not loaded.
+  strandedness:
+    type: ["string", "null"]
+    enum: [unstranded, fr-firststrand, fr-secondstrand, null]
+    default: null
+    description: Library strandedness, no default. RSeQC's per-sample call is asserted against it before any rMATS prep.
+  rmats_read_length:
+    type: ["integer", "null"]
+    default: null
+    description: rMATS --readLength, no default; the modal read length measured by tools/run_preflight.py.
+  paired_end:
+    type: boolean
+    default: true
+  keep_bams:
+    type: boolean
+    default: true
+    description: false deletes each sorted BAM and index once QC and prep have read it, and gates prep per sample.
+  # reference layer (config/refs/<REF>.yaml)
+  genome_fasta: {type: string}
+  gtf: {type: string}
+  annotation_bed12: {type: string, description: BED12 of the same annotation, for RSeQC.}
+  star_index: {type: string, description: Built by the pipeline from genome_fasta and gtf.}
+  star_sjdb_overhang:
+    type: integer
+    description: Max read length - 1 the index is built for; a longer-read dataset needs a new reference layer.
+  mito_contig: {type: ["string", "null"], description: Excluded from the pooled junction set (chrM or MT).}
+  ref_fetch_cmd: {type: string}
+  # alignment
+  star_two_pass: {type: string, enum: [cohort, none], default: cohort}
+  star_extra: {type: string}
+  star_pass2_extra: {type: string, default: "", description: Appended to STAR's options for pass 2 only.}
+  # rMATS
+  rmats_event_types: {type: array, items: {type: string, enum: [SE, A5SS, A3SS, MXE, RI]}}
+  rmats_counting: {type: string, enum: [JC, JCEC], default: JC}
+  rmats_variable_read_length: {type: boolean, default: true}
+  rmats_anchor_length: {type: integer, default: 1}
+  rmats_allow_clipping: {type: boolean, default: true}
+  rmats_novel_ss: {type: boolean, default: true, description: Unannotated splice sites; a prep-time flag.}
+  rmats_mil: {type: integer, default: 50}
+  rmats_mel: {type: integer, default: 500}
+  rmats_extra: {type: string, default: ""}
+  rmats_statoff: {type: boolean, default: true, description: Post counts only; statistics are downstream work.}
+  rmats_fixed_event_set: {type: ["string", "null"], default: null, description: Path to another run's call/event_set to quantify exactly those events.}
+  rmats_module: {type: string}
+  rmats_exe: {type: string}
+  # alternatively spliced
+  min_junction_reads: {type: integer, default: 10, description: A sample is quantifiable for an event at IJC + SJC >= this.}
+  as_min_sample_frac: {type: number, default: 0.5, description: Quantifiable in at least this fraction of the grouped samples.}
+  as_min_psi: {type: number, default: 0.05}
+  as_max_psi: {type: number, default: 0.95}
+  as_group_by: {type: ["string", "null"], default: null, description: A samplesheet column; adds per-group quantifiable/AS columns.}
+  # QC gates
+  expect_polyA: {type: boolean, default: true}
+  qc_max_intronic_frac: {type: number, default: 0.45}
+  qc_strict: {type: boolean, default: true, description: false downgrades the gates to a logged FAIL.}
+  results_dir: {type: string, description: Set by run.sbatch to results/<RUN>_<REF>.}
+required:
+  - fastq_dir
+  - samplesheet
+  - design
+  - strandedness
+  - rmats_read_length
+  - genome_fasta
+  - gtf
+  - annotation_bed12
+  - star_index
+  - star_sjdb_overhang

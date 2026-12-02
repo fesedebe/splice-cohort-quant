@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.snakemake/
+data/
+results/
+logs/
+local/
+config/runs/
+config/refs/
+config/site.sh
+*.bam
+*.bai
+*.fastq.gz
+!.test/inputs/fastq/*.fastq.gz
+.DS_Store

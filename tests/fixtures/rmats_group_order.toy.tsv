@@ -1,0 +1,18 @@
+# Written from the samplesheet alongside the rMATS --task post run.
+#
+# IncLevel1/IncLevel2 and the IJC/SJC columns are comma-separated per-sample values in
+# --b1 / --b2 order. This position -> sample_id mapping exists nowhere in the rMATS output
+# itself. b2 has no rows under design single (one group, no --b2).
+group	position	sample_id
+b1	0	P_001_Dx
+b1	1	P_002_Dx
+b1	2	P_003_Dx
+b1	3	P_004_Dx
+b1	4	P_005_Dx
+b1	5	P_006_Dx
+b2	0	P_001_Rel
+b2	1	P_002_Rel
+b2	2	P_003_Rel
+b2	3	P_004_Rel
+b2	4	P_005_Rel
+b2	5	P_006_Rel
